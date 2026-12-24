@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kilo Pay" />
+  <title>Kilo Pay</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="sheet-picker">
+        <span class="label">Pay sheet</span>
+        <select id="sheetSelect" aria-label="Active pay sheet"></select>
+      </div>
+      <button class="icon-btn" id="newSheetTop" aria-label="New pay sheet" title="New pay sheet">＋</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="hero card">
+        <div class="hero-label">Total pay · <span id="heroSheetName"></span></div>
+        <div class="hero-value" id="statPay">₪0.00</div>
+        <div class="hero-sub"><span id="statKg">0</span> kg × ₪<span id="statRate">1.3</span></div>
+      </div>
+
+      <div class="grid">
+        <div class="card stat"><div class="stat-label">Days logged</div><div class="stat-value" id="statDays">0</div></div>
+        <div class="card stat"><div class="stat-label">Avg pay / day</div><div class="stat-value" id="statAvg">₪0</div></div>
+        <div class="card stat"><div class="stat-label">This week</div><div class="stat-value" id="statWeek">₪0</div></div>
+        <div class="card stat"><div class="stat-label">This month</div><div class="stat-value" id="statMonth">₪0</div></div>
+        <div class="card stat"><div class="stat-label">Best day</div><div class="stat-value" id="statBest">—</div><div class="stat-foot" id="statBestDate"></div></div>
+        <div class="card stat"><div class="stat-label">Avg kg / day</div><div class="stat-value" id="statAvgKg">0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Pay by day <span class="muted">(last 14 work days)</span></div>
+        <div id="chart" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">All sheets</div>
+        <div class="row-between"><span class="muted">Total earned (all time)</span><strong id="statAllPay">₪0</strong></div>
+        <div class="row-between"><span class="muted">Total kg (all time)</span><strong id="statAllKg">0</strong></div>
+        <div class="row-between"><span class="muted">Number of sheets</span><strong id="statAllSheets">0</strong></div>
+      </div>
+    </section>
+
+    <!-- LOG -->
+    <section id="view-log" class="view">
+      <form class="card" id="logForm" autocomplete="off">
+        <div class="card-title">Log a work day</div>
+        <label class="field">
+          <span>Kilograms</span>
+          <input id="kgInput" type="number" inputmode="decimal" step="any" min="0" placeholder="0" required />
+        </label>
+        <div class="preview">
+          <span class="muted">Pay</span>
+          <span class="preview-value" id="payPreview">₪0.00</span>
+        </div>
+        <label class="field">
+          <span>Note <span class="muted">(optional)</span></span>
+          <input id="noteInput" type="text" maxlength="120" placeholder="e.g. morning shift" />
+        </label>
+        <div class="muted small" id="nowLabel"></div>
+        <button class="btn primary big" type="submit">Save work day</button>
+      </form>
+
+      <div class="card">
+        <div class="card-title">Entries <span class="muted" id="entryCount"></span></div>
+        <ul class="entries" id="entryList"></ul>
+        <p class="empty" id="entryEmpty">No entries yet. Log your first day above.</p>
+      </div>
+    </section>
+
+    <!-- SHEETS -->
+    <section id="view-sheets" class="view">
+      <div class="card">
+        <div class="card-title">Pay sheets</div>
+        <p class="muted small">Start a new sheet for each pay period. Old sheets are kept, not deleted.</p>
+        <button class="btn primary" id="newSheetBtn">＋ New pay sheet</button>
+      </div>
+      <ul class="sheets" id="sheetList"></ul>
+    </section>
+
+    <!-- BACKUP -->
+    <section id="view-backup" class="view">
+      <div class="card">
+        <div class="card-title">Backup to Files</div>
+        <p class="muted small">Saves a JSON copy you can keep in the Files app, iCloud Drive, or anywhere.</p>
+        <button class="btn primary" id="exportAll">Export all sheets (JSON)</button>
+        <button class="btn" id="exportCurrent">Export current sheet (JSON)</button>
+        <p class="muted small" id="lastBackup"></p>
+      </div>
+      <div class="card">
+        <div class="card-title">Restore from JSON</div>
+        <p class="muted small">Import a backup file. "Merge" adds sheets you don't have; "Replace" overwrites everything.</p>
+        <input type="file" id="importFile" accept="application/json,.json" hidden />
+        <button class="btn" id="importMerge">Import &amp; merge</button>
+        <button class="btn danger" id="importReplace">Import &amp; replace all</button>
+      </div>
+      <div class="card">
+        <div class="card-title">About</div>
+        <p class="muted small">Pay formula: <strong>kg × 1.3 = ₪ pay</strong>. All data is stored on this device only and works fully offline.</p>
+        <p class="muted small" id="storageInfo"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-view="dashboard"><span class="tab-ico">◔</span><span>Dashboard</span></button>
+    <button class="tab" data-view="log"><span class="tab-ico">＋</span><span>Log</span></button>
+    <button class="tab" data-view="sheets"><span class="tab-ico">▤</span><span>Sheets</span></button>
+    <button class="tab" data-view="backup"><span class="tab-ico">⇩</span><span>Backup</span></button>
+  </nav>
+
+  <!-- Edit entry dialog -->
+  <dialog id="editDialog">
+    <form method="dialog" id="editForm">
+      <h3>Edit entry</h3>
+      <label class="field"><span>Kilograms</span><input id="editKg" type="number" inputmode="decimal" step="any" min="0" required /></label>
+      <label class="field"><span>Date &amp; time</span><input id="editDate" type="datetime-local" required /></label>
+      <label class="field"><span>Note</span><input id="editNote" type="text" maxlength="120" /></label>
+      <div class="dialog-actions">
+        <button class="btn danger" value="delete" id="editDelete" type="button">Delete</button>
+        <span class="spacer"></span>
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
