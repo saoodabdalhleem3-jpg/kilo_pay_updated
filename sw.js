@@ -1,6 +1,6 @@
 // Service worker: caches the app so it works fully offline.
 // Bump CACHE version whenever you change app files.
-const CACHE = 'kilopay-v1';
+const CACHE = 'kilopay-v2';
 const ASSETS = [
   './',
   './index.html',
